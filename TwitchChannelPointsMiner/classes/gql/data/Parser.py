@@ -1,3 +1,4 @@
+import logging
 from typing import Callable, Any
 
 from TwitchChannelPointsMiner.JsonParser import (
@@ -78,6 +79,46 @@ from TwitchChannelPointsMiner.classes.gql.data.response.VideoPlayerStreamInfoOve
 from TwitchChannelPointsMiner.classes.gql.data.response.WithIsStreamLiveQuery import (
     WithIsStreamLiveQueryResponse,
 )
+
+logger = logging.getLogger(__name__)
+
+
+def skipping_list_parser[T](
+    value_type_parser: Callable[[Any], T],
+    item_name: str,
+    reported: set[str],
+) -> Callable[[Any], list[T]]:
+    """
+    Like `list_parser`, but an item that cannot be parsed is skipped, and logged, instead of failing the whole list.
+    Twitch sometimes sends unexpected data for a single item (e.g. a new kind of Drop Campaign), which shouldn't stop
+    the rest of the list from being used.
+    :param value_type_parser: The parser for each value in the list.
+    :param item_name: The name of the items, used in the log message.
+    :param reported: Keys of the items that were already reported, each one is only logged as a warning once.
+    :return: The list parser function.
+    """
+
+    def inner_parser(source: Any) -> list[T]:
+        expect_list(source)
+        result = []
+        for index, item in enumerate(source):
+            try:
+                with JsonParentContext(index):
+                    result.append(value_type_parser(item))
+            except InvalidJsonShapeError as e:
+                item_id = item.get("id") if isinstance(item, dict) else None
+                message = (
+                    f"Skipping {item_name} '{item_id}' that could not be parsed: {e}"
+                )
+                key = f"{item_id}: {e.message}"
+                if key in reported:
+                    logger.debug(message)
+                else:
+                    reported.add(key)
+                    logger.warning(message)
+        return result
+
+    return inner_parser
 
 
 # Parsers for GQL response types
@@ -758,8 +799,14 @@ def drops_progress_criteria_parser(value) -> Drops.DropsProgressCriteria:
         repeatable_config=parse_expected_value(
             value, "repeatableConfig", optional_parser(drops_repeatable_config_parser)
         ),
+        # Twitch sends null instead of an empty list for some campaigns
         categories=parse_expected_value(
-            value, "categories", list_parser(drops_game_details_parser("displayName"))
+            value,
+            "categories",
+            with_default(
+                optional_parser(list_parser(drops_game_details_parser("displayName"))),
+                [],
+            ),
         ),
     )
 
@@ -851,6 +898,10 @@ def drops_claim_error_parser(value) -> DropsError:
 
 class Parser:
     """Class that can parse responses from the Twitch GQL API."""
+
+    def __init__(self):
+        # Invalid list items that were already logged, so the same warning isn't repeated on every update
+        self.reported_invalid_items: set[str] = set()
 
     def parse_base_response(
         self, response: Any, allowed_errors: set[Error] | None = None
@@ -1077,7 +1128,13 @@ class Parser:
                     parse_expected_value(
                         inventory,
                         "dropCampaignsInProgress",
-                        optional_parser(list_parser(drop_campaign_in_progress_parser)),
+                        optional_parser(
+                            skipping_list_parser(
+                                drop_campaign_in_progress_parser,
+                                "Inventory Drop Campaign",
+                                self.reported_invalid_items,
+                            )
+                        ),
                     )
                 ),
             )
@@ -1321,6 +1378,12 @@ class Parser:
                 campaigns=parse_expected_value(
                     data,
                     "channelDropCampaignsProgress",
-                    optional_parser(list_parser(drops_campaign_progress_parser)),
+                    optional_parser(
+                        skipping_list_parser(
+                            drops_campaign_progress_parser,
+                            "Drop Campaign",
+                            self.reported_invalid_items,
+                        )
+                    ),
                 )
             )
