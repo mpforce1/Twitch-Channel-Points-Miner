@@ -1,0 +1,99 @@
+{
+  "data": {
+    "channelDropCampaignsProgress": [
+      {
+        "id": "01a14ae5-6252-72a0-82bc-7e8f272cc2c0",
+        "name": "Example Drop Campaign",
+        "startAt": "2026-12-01T00:00:00Z",
+        "endAt": "2026-12-31T00:00:00Z",
+        "game": {
+          "id": "123456",
+          "name": "Example Game"
+        },
+        "rewardGroups": [
+          {
+            "id": "01a14ae5-8638-72ae-a726-892afe08f11f",
+            "name": "Example Reward Group",
+            "track": null,
+            "lane": null,
+            "progressCriteria": {
+              "requirementType": "MINUTES_WATCHED",
+              "requirements": {
+                "minutesWatched": 60,
+                "subs": null,
+                "turboSubs": null
+              },
+              "repeatableConfig": null,
+              "categories": [
+                {
+                  "id": "123456",
+                  "displayName": "Example Game"
+                }
+              ]
+            },
+            "rewards": [
+              {
+                "id": "01a14aeb-4962-742c-adc1-9be8d562bc3e",
+                "name": "Example Reward",
+                "isAccountConnected": true,
+                "accountLinkURL": null
+              }
+            ],
+            "self": {
+              "status": "IN_PROGRESS",
+              "currentMinutesWatched": 10,
+              "currentSubs": null,
+              "grantCount": 0,
+              "currentWindow": null
+            }
+          }
+        ]
+      },
+      {
+        "id": "01a14ae1-5610-74ed-b8a4-9733e49067cb",
+        "name": "Example Drop Campaign Without Categories",
+        "startAt": "2026-12-01T00:00:00Z",
+        "endAt": "2026-12-31T00:00:00Z",
+        "game": null,
+        "rewardGroups": [
+          {
+            "id": "01a14ae1-c8b9-743d-829d-e57cfa2fdd1d",
+            "name": "Example Reward Group Without Categories",
+            "track": null,
+            "lane": null,
+            "progressCriteria": {
+              "requirementType": "MINUTES_WATCHED",
+              "requirements": {
+                "minutesWatched": 120,
+                "subs": null,
+                "turboSubs": null
+              },
+              "repeatableConfig": null,
+              "categories": null
+            },
+            "rewards": [
+              {
+                "id": "01a14ae1-f2c4-7a3b-9d1e-4c8b2a6f0e57",
+                "name": "Example Reward Without Categories",
+                "isAccountConnected": true,
+                "accountLinkURL": null
+              }
+            ],
+            "self": {
+              "status": "IN_PROGRESS",
+              "currentMinutesWatched": 0,
+              "currentSubs": null,
+              "grantCount": 0,
+              "currentWindow": null
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "extensions": {
+    "durationMilliseconds": 42,
+    "operationName": "DropChannelCampaignsProgress",
+    "requestID": "01KYPKHE3WX1R2M9E15F8P5CZQ"
+  }
+}
