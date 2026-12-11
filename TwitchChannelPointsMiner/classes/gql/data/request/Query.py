@@ -473,7 +473,7 @@ class ClipsCardsUser(PersistedQuery):
 @dataclass
 class DropChannelCampaignsProgress(PersistedQuery):
     name = "DropChannelCampaignsProgress"
-    sha256_hash = "3d9ce923899cbab5d7a8481da4e9918b1982a987bac68ac4347b5cf925a1d523"
+    sha256_hash = "723272b344f9179ac5e7e14ac425b4f3438867c69a6634e061908e6c4ef60e66"
 
     def prepare(self, channel_id: str):
         return self.with_variables({"channelID": channel_id})
