@@ -2101,7 +2101,7 @@ test_sort_drop_percentage_progress_ascending_data = [
 def test_sort_drop_percentage_progress_ascending(progress: int, expected: int):
     campaigns = {}
     streamer = MagicMock()
-    streamer.min_drop_progress.return_value = progress
+    streamer.min_drop_percentage_progress.return_value = progress
     assert sort_drop_percentage_progress_ascending(campaigns, streamer) == expected
 
 
@@ -2120,7 +2120,7 @@ test_sort_drop_percentage_progress_descending_data = [
 def test_sort_drop_percentage_progress_descending(progress: int, expected: int):
     campaigns = {}
     streamer = MagicMock()
-    streamer.max_drop_progress.return_value = progress
+    streamer.max_drop_percentage_progress.return_value = progress
     assert sort_drop_percentage_progress_descending(campaigns, streamer) == expected
 
 
