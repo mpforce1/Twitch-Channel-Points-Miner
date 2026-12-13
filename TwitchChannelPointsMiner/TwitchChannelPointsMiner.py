@@ -487,7 +487,7 @@ class TwitchChannelPointsMiner:
             return
 
         streamers_input = list(streamers) if streamers is not None else []
-        blacklist_input = list(blacklist) if blacklist is not None else []
+        blacklist_input = [normalise_username(name) for name in blacklist or []]
 
         logger.info(
             f"Start session: '{self.session_id}'",
@@ -525,11 +525,8 @@ class TwitchChannelPointsMiner:
                     extra={"emoji": ":clipboard:", "force_console": True},
                 )
                 for username in followers_array:
-                    if (
-                        username not in streamers_dict
-                        and normalise_username(username) not in blacklist_input
-                    ):
-                        norm = normalise_username(username)
+                    norm = normalise_username(username)
+                    if norm not in streamers_dict and norm not in blacklist_input:
                         streamers_pre_loaded.append((norm, StreamerSource.Followers))
                         streamers_dict[norm] = norm
 
