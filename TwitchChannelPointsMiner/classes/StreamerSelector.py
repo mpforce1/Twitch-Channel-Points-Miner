@@ -680,17 +680,22 @@ def sort_drop_percentage_progress(ascending: bool):
     """
 
     def inner(campaigns: dict[str, Campaign], streamer: Streamer):
-        return (
+        progress = (
             streamer.min_drop_percentage_progress(campaigns)
             if ascending
             else streamer.max_drop_percentage_progress(campaigns)
         )
+        if progress is None:
+            return sys.maxsize
+        return progress * (1 if ascending else -1)
 
     return inner
 
 
-sort_drop_percentage_progress_ascending = sort_drop_progress(ascending=True)
-sort_drop_percentage_progress_descending = sort_drop_progress(ascending=False)
+sort_drop_percentage_progress_ascending = sort_drop_percentage_progress(ascending=True)
+sort_drop_percentage_progress_descending = sort_drop_percentage_progress(
+    ascending=False
+)
 
 
 # Priorities
