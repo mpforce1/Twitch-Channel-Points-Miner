@@ -514,6 +514,7 @@ class TwitchChannelPointsMiner:
                         f"Duplicate found in streamers list, ignoring duplicate. Please remove one of '{raw_username}'.",
                         extra={"force_console": True},
                     )
+                    continue
                 if username not in blacklist_input:
                     streamers_pre_loaded.append((username, StreamerSource.Streamers))
                     streamers_dict[username] = streamer
