@@ -486,8 +486,10 @@ class TwitchChannelPointsMiner:
             )
             return
 
-        streamers_input = list(streamers) if streamers is not None else []
-        blacklist_input = [normalise_username(name) for name in blacklist or []]
+        streamers_input = [] if streamers is None else list(streamers)
+        blacklist_input = (
+            [] if blacklist is None else [normalise_username(n) for n in blacklist]
+        )
 
         logger.info(
             f"Start session: '{self.session_id}'",
