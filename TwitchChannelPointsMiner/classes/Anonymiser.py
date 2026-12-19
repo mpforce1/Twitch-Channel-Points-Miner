@@ -13,11 +13,14 @@ from TwitchChannelPointsMiner.classes.entities.Streamer import Streamer
 from TwitchChannelPointsMiner.utils.Utils import generate_random_uuid
 
 # To avoid import errors from traceback
-_SysExcInfoType: TypeAlias = tuple[type[BaseException], BaseException, TracebackType | None] | tuple[None, None, None]
+_SysExcInfoType: TypeAlias = (
+    tuple[type[BaseException], BaseException, TracebackType | None]
+    | tuple[None, None, None]
+)
 
 
 class Anonymiser(abc.ABC):
-    """ Anonymises various information from the miner. """
+    """Anonymises various information from the miner."""
 
     base_path: str | Literal[False]
     """The beginning part of a filepath to redact. If False, filepaths will not be anonymised."""
@@ -28,7 +31,7 @@ class Anonymiser(abc.ABC):
         usernames=True,
         channel_points=True,
         strict: bool = False,
-        base_path: str | bool = True
+        base_path: str | bool = True,
     ):
         """
         If `base_path` is True then the expected base directory of this module (the great-grandparent of this file) will
@@ -53,7 +56,6 @@ class Anonymiser(abc.ABC):
     def channel_id(self, channel_id: str) -> str:
         """
         Gets a channel id for the given Streamer channel id.
-
         :param channel_id: The id of the Streamer.
         :return: The id.
         """
@@ -63,7 +65,6 @@ class Anonymiser(abc.ABC):
     def username(self, username: str) -> str:
         """
         Gets a username for the Streamer with the given username.
-
         :param username: The username of the Streamer.
         :return: The username.
         """
@@ -73,7 +74,6 @@ class Anonymiser(abc.ABC):
     def channel_points(self, streamer: Streamer) -> int:
         """
         Gets the channel points for the given Streamer.
-
         :param streamer: The Streamer.
         :return: The channel points.
         """
@@ -83,7 +83,6 @@ class Anonymiser(abc.ABC):
     def hermes_subscription_id(self, _id: str) -> str:
         """
         Gets a Hermes topic subscription id.
-
         :param _id: The id to anonymise.
         :return: The anonymised id.
         """
@@ -92,7 +91,6 @@ class Anonymiser(abc.ABC):
     def streamer_username(self, streamer: Streamer) -> str:
         """
         Gets a name for the given Streamer.
-
         :param streamer: The Streamer.
         :return: The name.
         """
@@ -101,7 +99,6 @@ class Anonymiser(abc.ABC):
     def streamer_channel_id(self, streamer: Streamer) -> str:
         """
         Gets a channel id for the given Streamer.
-
         :param streamer: The Streamer.
         :return: The id.
         """
@@ -110,7 +107,6 @@ class Anonymiser(abc.ABC):
     def topic(self, topic: str | PubsubTopic) -> str:
         """
         Redacts channel id in the given topic string ("[topic name].[channel id]") or PubsubTopic object.
-
         :param topic: The topic.
         :return: The redacted topic string.
         """
@@ -164,7 +160,6 @@ class Anonymiser(abc.ABC):
         Formats Exceptions the same as `logging.Formatter` but redacts all filepaths in the exception's stack. This
         applies not just to the current exception but to all chained exceptions recursively (i.e. the Exceptions'
         `__cause__` and `__context__`).
-
         :param ei: The Exception to format.
         :return: The anonymised exception string.
         """
@@ -173,11 +168,7 @@ class Anonymiser(abc.ABC):
         exception: Any
         exception_type, exception, exception_traceback = ei
         traceback_exception = traceback.TracebackException(
-            exception_type,
-            exception,
-            exception_traceback,
-            limit=None,
-            compact=True
+            exception_type, exception, exception_traceback, limit=None, compact=True
         )
         if self.base_path is not False:
             # Redact paths from the current exception and the cause/context iteratively
@@ -201,10 +192,16 @@ class Anonymiser(abc.ABC):
 
 
 class Deanonymiser(Anonymiser):
-    """ Anonymiser that doesn't change anything. """
+    """Anonymiser that doesn't change anything."""
 
     def __init__(self, strict: bool = False):
-        super().__init__(channel_ids=False, usernames=False, channel_points=False, strict=strict, base_path=False)
+        super().__init__(
+            channel_ids=False,
+            usernames=False,
+            channel_points=False,
+            strict=strict,
+            base_path=False,
+        )
 
     def channel_id(self, channel_id: str) -> str:
         return channel_id
@@ -240,7 +237,7 @@ class RandomSource:
 
 
 class RandomAnonymiser(Anonymiser):
-    """ Anonymises various information from the miner in an inconsistent (random) manner. """
+    """Anonymises various information from the miner in an inconsistent (random) manner."""
 
     def __init__(
         self,
@@ -249,7 +246,7 @@ class RandomAnonymiser(Anonymiser):
         channel_points=True,
         strict: bool = True,
         base_path: str | bool = True,
-        random_source: RandomSource = RandomSource()
+        random_source: RandomSource = RandomSource(),
     ):
         super().__init__(channel_ids, usernames, channel_points, strict, base_path)
         self.random_source = random_source
@@ -280,7 +277,7 @@ class RandomAnonymiser(Anonymiser):
 
 
 class IdStore[ValueType](abc.ABC):
-    """ Base class to help store a map of keys to ids. """
+    """Base class to help store a map of keys to ids."""
 
     def __init__(self):
         self._ids = dict[str, ValueType]()
@@ -294,7 +291,6 @@ class IdStore[ValueType](abc.ABC):
         """
         Gets the id for the given key, this will either be the previous id generated for the given key or a new id if
         this is the first usage.
-
         :param key: The key for which to get the id.
         :return: The id generated/retrieved.
         """
@@ -316,7 +312,7 @@ class UUIDStore(IdStore[str]):
 
 
 class IncrementingIdStore(IdStore[int]):
-    """ Utility to help store a map of keys to an incrementing id/index. """
+    """Utility to help store a map of keys to an incrementing id/index."""
 
     def __init__(self):
         super().__init__()
@@ -328,7 +324,7 @@ class IncrementingIdStore(IdStore[int]):
 
 
 class ConsistentAnonymiser(Anonymiser):
-    """ Anonymises various information from the miner in a consistent manner. """
+    """Anonymises various information from the miner in a consistent manner."""
 
     class ChannelPointsState:
         def __init__(self, fake_points: int, last_real_points: int):
@@ -353,7 +349,9 @@ class ConsistentAnonymiser(Anonymiser):
 
         self._streamer_ids = IncrementingIdStore()
         self._streamer_names = IncrementingIdStore()
-        self._streamer_channel_points = dict[str, "ConsistentAnonymiser.ChannelPointsState"]()
+        self._streamer_channel_points = dict[
+            str, "ConsistentAnonymiser.ChannelPointsState"
+        ]()
         self._hermes_subscription_ids = UUIDStore(random_uuid=random_source.random_uuid)
 
         self._channel_points_lock = Lock()
@@ -377,8 +375,10 @@ class ConsistentAnonymiser(Anonymiser):
         with self._channel_points_lock:
             if streamer.username not in self._streamer_channel_points:
                 state = ConsistentAnonymiser.ChannelPointsState(
-                    fake_points=self._random_source.random_int(self._random_points_min, self._random_points_max),
-                    last_real_points=streamer.channel_points
+                    fake_points=self._random_source.random_int(
+                        self._random_points_min, self._random_points_max
+                    ),
+                    last_real_points=streamer.channel_points,
                 )
                 self._streamer_channel_points[streamer.username] = state
             else:
