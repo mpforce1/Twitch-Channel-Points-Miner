@@ -40,6 +40,7 @@ class PubSubWebSocket(WebSocketApp):
 
     def listen(self, topic, auth_token=None):
         data = {"topics": [str(topic)]}
+        # User topics require an auth token as they relate to private user data
         if topic.is_user_topic() and auth_token is not None:
             data["auth_token"] = auth_token
         nonce = create_nonce()

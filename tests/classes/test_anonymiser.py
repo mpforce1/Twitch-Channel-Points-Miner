@@ -34,8 +34,8 @@ class MockAnonymiser(Anonymiser):
 class TestAnonymiser:
     test_topic_data = [
         ["123.456", "456"],
-        [PubsubTopic("example-topic-v1", "01234"), "01234"],
-        [PubsubTopic("example-topic-v1", "01234", Streamer("StreamerUsername", channel_id="56789")), ["01234", "56789"]],
+        [PubsubTopic("example-topic-v1", user_id=1234), "1234"],
+        [PubsubTopic("example-topic-v1", user_id=1234, channel_id="56789"), ["1234", "56789"]],
     ]
 
     @pytest.mark.parametrize("topic,expected_calls", test_topic_data)
