@@ -206,8 +206,8 @@ class TwitchChannelPointsMiner:
         streamer_settings: StreamerSettings = StreamerSettings(),
         # GQL Integration
         gql: AttemptStrategy | None = None,
-        # True if we want to use the new Hermes WebSocket API
-        use_hermes: bool = False,
+        # True if we want to use the Hermes WebSocket API, False falls back to the old PubSub API
+        use_hermes: bool = True,
         # Client session
         client_session_config: ClientSessionConfig = ClientSessionConfig(),
         # Weekly Rewards Progression
@@ -782,32 +782,43 @@ class TwitchChannelPointsMiner:
 
             for streamer in self.streamers:
                 self.ws_pool.submit(
-                    PubsubTopic("video-playback-by-id", streamer=streamer)
+                    PubsubTopic("video-playback-by-id", channel_id=streamer.channel_id)
                 )
 
                 if streamer.settings.follow_raid is True:
-                    self.ws_pool.submit(PubsubTopic("raid", streamer=streamer))
+                    self.ws_pool.submit(
+                        PubsubTopic("raid", channel_id=streamer.channel_id)
+                    )
 
                 if streamer.settings.make_predictions is True:
                     self.ws_pool.submit(
-                        PubsubTopic("predictions-channel-v1", streamer=streamer)
+                        PubsubTopic(
+                            "predictions-channel-v1", channel_id=streamer.channel_id
+                        )
                     )
 
                 if streamer.settings.claim_moments is True:
                     self.ws_pool.submit(
-                        PubsubTopic("community-moments-channel-v1", streamer=streamer)
+                        PubsubTopic(
+                            "community-moments-channel-v1",
+                            channel_id=streamer.channel_id,
+                        )
                     )
 
                 if streamer.settings.community_goals is True:
                     self.ws_pool.submit(
-                        PubsubTopic("community-points-channel-v1", streamer=streamer)
+                        PubsubTopic(
+                            "community-points-channel-v1",
+                            channel_id=streamer.channel_id,
+                        )
                     )
 
                 if streamer.settings.weekly_rewards is True:
-                    progress_weekly_rewards = True
                     self.ws_pool.submit(
                         PubsubTopic(
-                            "weekly-rewards", user_id=user_id, streamer=streamer
+                            "weekly-rewards",
+                            user_id=user_id,
+                            channel_id=streamer.channel_id,
                         )
                     )
 
