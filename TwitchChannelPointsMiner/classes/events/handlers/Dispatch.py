@@ -63,7 +63,7 @@ class DispatchHandler(EventHandler, abc.ABC):
             Events.BONUS_POINTS_AVAILABLE: self.handle_bonus_points_available,
             Events.GAIN_FOR_OTHER: self.handle_gain_points,
             Events.GAIN_FOR_RAID: self.handle_gain_for_raid,
-            Events.GAIN_FOR_CLAIM: self.handle_gain_for_raid,
+            Events.GAIN_FOR_CLAIM: self.handle_gain_for_claim,
             Events.GAIN_FOR_WATCH: self.handle_gain_for_watch,
             Events.GAIN_FOR_WATCH_STREAK: self.handle_gain_for_watch_streak,
             Events.GAIN_FOR_WEEKLY_REWARDS: self.handle_gain_for_weekly_rewards,
