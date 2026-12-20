@@ -1,10 +1,12 @@
 import logging
+import ssl
 import time
 from threading import Lock, Thread
 from typing import Literal, Protocol
 
 from irc.bot import ReconnectStrategy, SingleServerIRCBot
 from irc.client import ServerNotConnectedError
+from irc.connection import Factory
 
 from TwitchChannelPointsMiner.classes.Chat import ChatPresence
 from TwitchChannelPointsMiner.classes.ClientSession import ClientSession
@@ -37,12 +39,15 @@ class ClientIRC(SingleServerIRCBot):
         self.channel = "#" + channel.username
         self.state: ClientIRCState = "uninitialised"
 
+        ssl_context = ssl.create_default_context()
+
         super(ClientIRC, self).__init__(
             [(IRC, IRC_PORT, f"oauth:{token}")],
             username,
             username,
             recon=NoReconnection(),  # pyright: ignore [reportArgumentType]
             # This is actually fine because the implementation only relies on the base class
+            connect_factory=Factory(wrapper=lambda s: ssl_context.wrap_socket(s, server_hostname=IRC))
         )
 
     def on_welcome(self, client, event):
