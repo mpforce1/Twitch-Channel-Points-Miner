@@ -25,18 +25,22 @@ from TwitchChannelPointsMiner.classes.events.Event import (
     JoinRaid,
     MomentClaim,
     MomentClaimAvailable,
+    PointsSpent,
     PredictionEventClosed,
     PredictionEventCreated,
     PredictionEventUpdated,
+    PredictionFailed,
     PredictionFilters,
     PredictionLose,
     PredictionRefund,
     PredictionWin,
+    Shutdown,
     StreamDown,
     StreamUp,
     StreamerOffline,
     StreamerOnline,
     StreamViewCount,
+    WatchStreakMilestoneProgress,
     WatchStreakMissing,
     WatchStreakProgress,
     WatchStreakRecovery,
@@ -69,9 +73,11 @@ class DispatchHandler(EventHandler, abc.ABC):
             Events.GAIN_FOR_WEEKLY_REWARDS: self.handle_gain_for_weekly_rewards,
             Events.GAIN_FOR_PREDICTION: self.handle_gain_for_prediction,
             Events.GAIN_FOR_REFUND: self.handle_gain_for_refund,
+            Events.POINTS_SPENT: self.handle_points_spent,
             Events.WATCH_STREAK_PROGRESS: self.handle_watch_streak_progress,
             Events.WATCH_STREAK_MISSING: self.handle_watch_streak_missing,
             Events.WATCH_STREAK_RECOVERY: self.handle_watch_streak_recovery,
+            Events.WATCH_STREAK_MILESTONE_PROGRESS: self.handle_watch_streak_milestone_progress,
             Events.WEEKLY_REWARDS_UPDATE: self.handle_weekly_rewards_update,
             Events.PREDICTION_EVENT_START: self.handle_prediction_event_created,
             Events.PREDICTION_EVENT_UPDATE: self.handle_prediction_event_updated,
@@ -79,6 +85,7 @@ class DispatchHandler(EventHandler, abc.ABC):
             Events.PREDICTION_WIN: self.handle_prediction_win,
             Events.PREDICTION_LOSE: self.handle_prediction_lose,
             Events.PREDICTION_REFUND: self.handle_prediction_refund,
+            Events.PREDICTION_FAILED: self.handle_prediction_failed,
             Events.MOMENT_CLAIM_AVAILABLE: self.handle_moment_claim_available,
             Events.DROP_STATUS: self.handle_drop_progress,
             Events.DROP_CLAIM_AVAILABLE: self.handle_drop_claim_available,
@@ -92,6 +99,7 @@ class DispatchHandler(EventHandler, abc.ABC):
             Events.PREDICTION_FILTERS: self.handle_prediction_filters,
             Events.CHANGING_WATCH_SLOTS: self.handle_changing_watch_slots,
             Events.COMMUNITY_GOAL_CONTRIBUTION: self.handle_community_goal_contribution,
+            Events.SHUTDOWN: self.handle_shutdown,
             Events.ERROR: self.handle_error,
         }
 
@@ -137,6 +145,9 @@ class DispatchHandler(EventHandler, abc.ABC):
     def handle_gain_for_refund(self, event: GainForRefund):
         pass
 
+    def handle_points_spent(self, event: PointsSpent):
+        pass
+
     def handle_watch_streak_progress(self, event: WatchStreakProgress):
         pass
 
@@ -144,6 +155,11 @@ class DispatchHandler(EventHandler, abc.ABC):
         pass
 
     def handle_watch_streak_recovery(self, event: WatchStreakRecovery):
+        pass
+
+    def handle_watch_streak_milestone_progress(
+        self, event: WatchStreakMilestoneProgress
+    ):
         pass
 
     def handle_weekly_rewards_update(self, event: WeeklyRewardsUpdate):
@@ -165,6 +181,9 @@ class DispatchHandler(EventHandler, abc.ABC):
         pass
 
     def handle_prediction_refund(self, event: PredictionRefund):
+        pass
+
+    def handle_prediction_failed(self, event: PredictionFailed):
         pass
 
     def handle_moment_claim_available(self, event: MomentClaimAvailable):
@@ -204,6 +223,9 @@ class DispatchHandler(EventHandler, abc.ABC):
         pass
 
     def handle_community_goal_contribution(self, event: CommunityGoalContribution):
+        pass
+
+    def handle_shutdown(self, event: Shutdown):
         pass
 
     def handle_error(self, event: Error):
