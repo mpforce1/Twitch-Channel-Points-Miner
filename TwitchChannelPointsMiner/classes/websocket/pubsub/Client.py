@@ -1,3 +1,4 @@
+import copy
 import json
 import logging
 import time
@@ -51,18 +52,24 @@ class PubSubWebSocket(WebSocketApp):
         self.last_ping = time.time()
 
     @staticmethod
-    def _redact_request(request: dict):
+    def _redact_request(request: dict) -> dict:
         """
-        Redacts the auth token and channel id from the given request in place if they exist.
+        Creates a copy of the given request, redacted according to the Settings
 
         :param request: The request to redact.
+        :return: the redacted copy
         """
-        if "data" in request:
-            data = request["data"]
-            if "auth_token" in data:
+        redacted_request = copy.deepcopy(request)
+        if "data" in redacted_request:
+            data = redacted_request["data"]
+            if "auth_token" in data and Settings.logger.redact_secrets:
                 data["auth_token"] = "REDACTED"
             if "topics" in data:
-                data["topics"] = Settings.logger.anonymiser.topic(data["topics"])
+                data["topics"] = [
+                    Settings.logger.anonymiser.topic(topic) for topic in data["topics"]
+                ]
+
+        return redacted_request
 
     @staticmethod
     def _format_request(request: dict):
@@ -77,10 +84,9 @@ class PubSubWebSocket(WebSocketApp):
     def send(self, request: dict):
         try:
             request_str = self._format_request(request)
-            if Settings.logger.redact_secrets:
-                self._redact_request(request)
-                request_str = self._format_request(request)
-            logger.debug(f"#{self.index} - Send: {request_str}")
+            redacted_request = self._redact_request(request)
+            redacted_str = self._format_request(redacted_request)
+            logger.debug(f"#{self.index} - Send: {redacted_str}")
             super().send(request_str)
         except WebSocketConnectionClosedException:
             self.is_closed = True
