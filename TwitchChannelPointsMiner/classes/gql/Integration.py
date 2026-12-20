@@ -178,9 +178,13 @@ class GQL:
             timeout=self.request_timeout,
         )
 
-        response_text = (
-            "REDACTED" if Settings.logger.anonymiser.strict else response.text
-        )
+        contains_secret = operations.playback_access_token.name in response.text
+        if Settings.logger.anonymiser.strict or (
+            Settings.logger.redact_secrets and contains_secret
+        ):
+            response_text = "REDACTED"
+        else:
+            response_text = response.text
 
         logger.debug(
             f"Data: {redacted_request_json}, Status code: {response.status_code}, Content: {response_text}"
