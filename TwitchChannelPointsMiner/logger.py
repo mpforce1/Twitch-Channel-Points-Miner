@@ -275,6 +275,8 @@ def configure_loggers(username, settings: LoggerSettings):
     queue_handler.setFormatter(ExceptionFormatter(settings=settings))
     root_logger = logging.getLogger()
     root_logger.setLevel(logging.DEBUG)
+    if not (settings.anonymiser.strict or settings.redact_secrets):
+        logging.getLogger("urllib3").setLevel(logging.NOTSET)
     # Add the queue handler to the root logger
     # Send log messages to another thread through the queue
     root_logger.addHandler(queue_handler)
