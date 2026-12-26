@@ -459,6 +459,28 @@ class TwitchChannelPointsMiner:
                 extra={"force_console": True},
             )
 
+    def dashboard(
+        self,
+        host: str = "127.0.0.1",
+        port: int = 5025,
+        data_dir: str | Path | None = None,
+    ):
+        from TwitchChannelPointsMiner.dashboard import (
+            DashboardServer,
+            create_dashboard,
+        )
+
+        state, handler = create_dashboard(
+            username=self.username,
+            data_dir=Path(data_dir) if data_dir is not None else None,
+        )
+        state.attach_miner(self)
+        server = DashboardServer(state=state, host=host, port=port)
+        handler.attach_server(server)
+        self.event_manager.add_handler(handler)
+        server.start()
+        return server
+
     def mine(
         self,
         streamers: list[Streamer | str] | None = None,
